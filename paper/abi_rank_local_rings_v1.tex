@@ -1,0 +1,482 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Avramov-Buchweitz-Iyengar (2007) Rank Conjecture Holds in Characteristic 2, Even over Singular Local Rings},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\m}{\mathfrak m}
+\newcommand{\F}{F_*}
+\newcommand{\len}{\ell}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\ot}{\otimes}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\rk}{\operatorname{rank}}
+
+\title[Rank bounds for free flags in positive characteristic]{The Avramov--Buchweitz--Iyengar (2007) Rank Conjecture Holds in Characteristic 2, Even over Singular Local Rings}
+\author{Dave Goel}
+\subjclass[2020]{Primary 13D02; Secondary 13A35, 13D40, 55P43}
+\keywords{Avramov--Buchweitz--Iyengar rank conjecture, total rank conjecture, differential modules, free flags, Frobenius pullback, cyclic Tate construction, local rings}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25771707}{December 30, 2026, 01:18 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/DCZDQ.NBDBR}{mathpreprints.org/DCZDQ.NBDBR}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Over every commutative Noetherian local ring of characteristic two and dimension $d$, a differential module admitting a finite free flag with nonzero finite-length homology has rank at least $2^d$. This proves the Avramov--Buchweitz--Iyengar (2007) rank conjecture (Conjecture 5.3) in characteristic two without a regularity assumption, including over singular local rings. At an odd prime $p$, we prove the exponential lower bound $p^{d/(p-1)}$ for two-periodic complexes with a finite free flag and nonzero finite-length homology over every $d$-dimensional commutative Noetherian local ring of characteristic $p$. Both bounds apply to bounded complexes of finite free modules of arbitrary length, with $d$ replaced by the least height of a prime in the homology support. We build on VandeBogert's one-parameter deformation of the Tate differential and on normalized Frobenius-pullback length estimates, comparing the cyclic Tate construction on iterated Frobenius pullbacks with free modules of generic Frobenius rank via an exact spectral functor and two-scale Koszul complexes.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/DCZDQ.NBDBR}{mathpreprints.org/DCZDQ.NBDBR} and \href{https://github.com/david44hello/paper_abi_rank_local_rings/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 01:18 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25771707}{doi:10.5281/zenodo.25771707} (latest \href{https://doi.org/10.5281/zenodo.25771706}{25771706}) \textperiodcentered{} \href{https://github.com/david44hello/paper_abi_rank_local_rings/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_abi_rank_local_rings/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+All rings are commutative and Noetherian. For a prime $p$, set $\nu=1$ if $p=2$ and $\nu=2$ if $p$ is odd. Over a ring $R$ of characteristic $p$, a \emph{$\mathbb Z/\nu$-graded complex} is a $\mathbb Z/\nu$-graded $R$-module $P=\bigoplus_{i\in\mathbb Z/\nu} P_i$ equipped with an $R$-linear square-zero differential of degree $-1$; when $p=2$ these are ordinary ungraded differential modules, and when $p$ is odd these are two-periodic complexes. A \emph{finite free flag} on such a complex $P$ is a finite filtration $0 = P^{(0)} \subseteq P^{(1)} \subseteq \cdots \subseteq P^{(m)} = P$ by graded $R$-submodules, with finitely generated graded free quotients $P^{(k)}/P^{(k-1)}$ (each homogeneous component is a finitely generated free $R$-module), such that the differential maps each stage $P^{(k)}$ into $P^{(k-1)}$. Each filtration step splits on underlying graded modules. Over a local ring $(R,\m)$ with maximal ideal $\m$, we write
+\[
+ b(P)=\sum_{i\in\mathbb Z/\nu}\rk_R P_i,\qquad
+ h(P)=\sum_{i\in\mathbb Z/\nu}\len_R\HH_i(P) \in \mathbb Z_{\ge 0}\cup\{\infty\}
+\]
+for the total free rank and total homology length in one period, respectively; here $\len_R(-)$ denotes length as an $R$-module. A degree shift preserves both numbers.
+
+\begin{theorem}\label{main}
+Let $p$ be a prime, put $\nu=1$ if $p=2$ and $\nu=2$ if $p$ is odd, and let $(R,\m)$ be a commutative Noetherian local ring of characteristic $p$ and Krull dimension $d$.
+If $P$ is a $\mathbb Z/\nu$-graded complex over $R$ admitting a finite free flag with $0<h(P)<\infty$, then
+\[
+                       b(P)^{p-1}\ \ge\ p^d .
+\]
+\end{theorem}
+
+In characteristic two ($\nu=1$), Theorem~\ref{main} proves the generalized total rank conjecture of Avramov, Buchweitz, and Iyengar \cite[Conjecture~5.3]{ABI} over every commutative Noetherian local ring, without any regularity hypothesis; the folded Koszul complex on a system of parameters attains equality $b(P)=2^d$. At odd primes $p$ ($\nu=2$), the $\mathbb Z/2$-grading is needed for signs, and no base-two bound holds in general: Iyengar and Walker \cite[Theorem~4.1 and Corollary~4.6]{IW} constructed bounded finite free complexes with nonzero finite-length homology and total rank strictly below $2^d$ over regular local rings of odd characteristic and dimension $d\ge 8$. We make no claim of a base-two bound at odd primes or of a resolution of the topological rank conjecture at odd primes.
+
+\begin{corollary}\label{bounded}
+Let $p$ be a prime and let $U$ be a bounded complex of finitely generated free modules over a commutative Noetherian local ring $R$ of characteristic $p$. If the total homology $\HH(U)=\bigoplus_i \HH_i(U)$ is nonzero and $c$ is the least height of a prime in the support $\operatorname{Supp}_R\HH(U)$, then
+\[
+\biggl(\sum_i\rk_R U_i\biggr)^{p-1}\ge p^c.
+\]
+\end{corollary}
+\begin{proof}
+Localize at a prime of $\operatorname{Supp}_R\HH(U)$ of height $c$. The homology has nonzero finite length over the resulting $c$-dimensional local ring. Fold $U$ by summing degrees modulo $\nu$, using the original bounded degrees as a finite free flag. The total homology is unchanged, so Theorem~\ref{main} yields the inequality.
+\end{proof}
+
+This paper builds on earlier characteristic-two rank bounds of VandeBogert and Walker \cite{VW} and VandeBogert \cite{VB}. VandeBogert and Walker \cite[Theorem~4.1]{VW} proved the characteristic-two total rank bound for bounded free complexes in degrees $0$ through $d+1$ with nonzero finite-length homology over arbitrary local rings; in \cite[\S 4, Lemma~4.4, and proof of Theorem~4.1]{VW} they also used normalized Frobenius-pullback lengths on possibly singular local rings in this rank problem. VandeBogert \cite[Theorem~A]{VB} proved the generalized total rank conjecture for differential modules with finite free flags over \emph{regular} Noetherian domains of characteristic two. Our proof adapts his tensor-square Tate construction, filtration by mixed tensor terms, flag length estimate, and one-parameter deformation of the Tate differential followed by inverse rescaling \cite[Lemmas~2.3 and~2.6, Proposition~2.5, and proof of Theorem~2.8]{VB}. Over a singular ring, however, the exact length equality between Tate homology and a Frobenius pullback can fail \cite[Example~3.8]{VB} because the Frobenius endomorphism is not flat. We replace that exact comparison with an asymptotic estimate obtained via an exact functor on periodic module spectra and two-scale Koszul complexes, extend the construction to odd primes using a two-row cyclic resolution, and specialize at a closed point over an infinite perfect coefficient field in every positive characteristic. In particular, our lower comparison does not rely on a chain-level additive diagonal lifting the Frobenius map on homology.
+
+\subsection*{Idea of the proof}
+
+The proof combines four ingredients across Sections~\ref{sec:reduction}--\ref{sec:spec}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.3em]
+\item \emph{Reduction and lower growth (Section~\ref{sec:reduction}).} After reducing to a complete local domain $(R,\m)$ of dimension $d\ge 1$ with an infinite perfect coefficient field $k$, $R$ is finite and torsion-free over a power series ring $S=k[[x_1,\dots,x_d]]$. For the $e$-fold Frobenius pullback $P_e$ ($q=p^e$), comparing $P_e$ against the Koszul complex $K(n)$ on a smaller parameter scale $n=p^{e-j}$ shows that $h_e=h(P_e)\ge \epsilon q^d$ for some $\epsilon>0$ and all sufficiently large $e$ (Lemma~\ref{lower}), while Koszul homology on any fixed finite $S$-module of dimension at most $t$ is $O(q^t)$ (Lemma~\ref{kos}).
+\item \emph{Spectral representation of the cyclic Tate construction (Section~\ref{sec:functor}).} Viewing $\mathbb Z/\nu$-graded complexes as differential graded modules over $A=R[u,u^{-1}]$ ($|u|=\nu$) and writing $\A$ for the associated algebra in $HR$-modules, the periodic cyclic Tate construction $\T(U)$ on $U^{\ot_R p}$ descends from cofibrant differential graded $A$-modules to an exact, coproduct-preserving functor on the stable $\infty$-category of left $\A$-modules into spectra. By Lurie's spectral Eilenberg--Watts theorem, $\T(U)\simeq M\ot_{\A} U$ for a right $\A$-module $M$ whose homotopy groups $\pi_i M$ are each isomorphic to the Frobenius restriction $\F R$ as a right $R$-module, where the $R$-action induced by the input corresponds on homotopy to Frobenius restriction of the output action (Lemma~\ref{functor}).
+\item \emph{Uniform asymptotic error bound (Section~\ref{sec:error}).} Since $\F R$ has generic rank $p^d$ over $R$, lifting a generic basis gives a cofiber sequence $L\to M\to D$ with shifted free summands $L=\bigoplus_{j=0}^{\nu-1}\Sigma^j\A^{p^d}$ and $\dim_R\pi_i D\le d-1$. Because a fixed power $x_i^c$ of each parameter acts nullhomotopically on $P$, the rescaled Frobenius pullback $P_e(a)$ (with differential multiplied by $a\in k^\times$) is killed up to homotopy by $x_i^{cq}$ uniformly in $a$. Adjoining the larger-scale Koszul complex $K(cq)$ and filtering by the Postnikov window $[i-d,i]$ of $D$ after forgetting to $HR$-modules controls the error uniformly: $h(\T(P_e(a)))=\nu p^d h_e+O(q^{d-1})$ (Lemma~\ref{error} and Proposition~\ref{estimate}).
+\item \emph{Specialization and limit (Section~\ref{sec:spec}).} Deforming the horizontal differential of $\T(P_e)$ by a parameter $t$ over $R[t]$, truncating the resulting period homology module $N$ by $\m^{h_0'+1}$ with $h_0'=\nu h(P_e^{\ot_R p})$, and avoiding associated primes yields a nonzero fiber $\lambda\in k^\times$ whose inverse rescaling $a=\lambda^{-1}$ (which may depend on $e$) satisfies $h(\T(P_e(a)))\le \nu h(P_e^{\ot_R p})$ (Lemma~\ref{spec}), and applying the flag estimate \eqref{cell} $p-1$ times bounds the right-hand side by $\nu b(P)^{p-1}h_e$. Combining this upper bound with the uniform lower estimate from Proposition~\ref{estimate}, dividing by $\nu h_e$, and letting $e\to\infty$ using $h_e\ge\epsilon q^d$ proves $b(P)^{p-1}\ge p^d$.
+\end{enumerate}
+
+\section{Reduction and estimates}\label{sec:reduction}
+
+A bounded complex can act on a periodic complex by tensor product with
+the usual total differential. We use the Koszul sign convention throughout,
+with all signs trivial at two. Filtering a tensor product by the flag of $P$
+gives
+\begin{equation}\label{cell}
+                h(P\ot_R Z)\le b(P)h(Z)
+\end{equation}
+for periodic $Z$ of finite homology length, and also for bounded $Z$ with
+$h(Z)$ the sum over all degrees. This follows from the long exact sequence
+at each step. In particular a flagged factor computes the derived tensor.
+An acyclic flagged complex is contractible. Indeed, mapping the flag into
+any acyclic complex gives an acyclic Hom complex by the same filtration
+argument. Apply this to the identity map, as in \cite[Theorem~2.3]{ABI}.
+
+We can suppose $d\ge1$. We reduce to a complete local domain of dimension
+$d$ with an infinite perfect coefficient field $k$. Complete, write the
+result as $k_0[[z_1,\ldots,z_m]]/J$ using the Cohen structure theorem, and
+extend coefficients to an infinite perfect extension $k$ of $k_0$.
+The quotient by the extended ideal has the same dimension since each
+truncation by a power of the maximal ideal is obtained by scalar extension
+of finite-dimensional vector spaces. Apply the Hilbert--Samuel theorem,
+then take a minimal prime quotient of dimension $d$.
+
+The composite map is local and the original maximal ideal generates the new
+one. The complex was contractible off the closed point, so remains so
+there after base change. It also retains nonzero homology. To see this,
+split off contractible pairs over the original ring until the remaining
+differential has entries in the maximal ideal. If a differential is nonzero
+modulo that ideal, a homogeneous vector and its image can be chosen
+independent modulo the ideal, by square-zero. They span a graded direct
+summand which is a disk. A graded retraction $r$ onto this disk can be
+made into a chain retraction by taking $d s r+s r d$, where $s$ contracts
+the disk. The remaining summand is nonzero and has zero differential on
+the residue field. Thus the base change of the full flag cannot be
+contractible, hence cannot be acyclic. We keep the \emph{full} flag for
+all estimates. No flag on the remaining summand is needed.
+
+Write $q=p^e$ and denote by $P_e$ the pullback along the $e$-fold
+Frobenius, given on matrices by taking $q$th powers of entries.
+For $a\in k^\times$ let $P_e(a)$ be $P_e$ with differential multiplied by
+$a$. Its homology and its flag ranks are unchanged. Put $b=b(P)$ and
+$h_e=h(P_e)$. The preceding contractibility and support arguments apply
+to all these pullbacks.
+
+Fix parameters $x_1,\ldots,x_d$ in $R$. Put $S=k[[x_1,\ldots,x_d]]$.
+The map from this power series ring to $R$ is finite by lifting a basis
+modulo the parameter ideal and expanding by completeness. It is injective
+by dimension. Write $K(n)$ for the ordinary bounded Koszul complex on
+$x_1^n,\ldots,x_d^n$ over $S$ or its base change to $R$. It has cells in
+degrees $0,\ldots,d$.
+
+\begin{lemma}\label{kos}
+For any fixed finite $S$-module $N$ of dimension at most $t$, with
+$t\ge 0$, and fixed positive
+integer $c$,
+\[
+                 \sum_i\len_S \HH_i(K(cq)\ot_S N)=O(q^t).
+\]
+In particular the positive-degree homology of $K(q)\ot_S R$
+has total length $O(q^{d-1})$.
+\end{lemma}
+\begin{proof}
+Call the first sum $f_e(N)$. A prime filtration and subadditivity reduce
+the estimate to quotient domains $U$ of $S$. The zero module contributes
+nothing. For each domain use its actual dimension as $t$, which only
+strengthens the bound. Frobenius restriction $\F U$ is finite of rank $p^t$.
+Indeed $U$ is finite over a power series ring in $t$ parameters over $k$,
+by the same argument as above. That ring is free of rank $p^t$ over its
+$p$th powers by the monomial basis. The degree of a field over its $p$th
+powers is unchanged in a finite extension by the tower law. This also
+proves the corresponding assertion for $R$.
+
+Lift a generic basis to get an exact sequence
+\[
+      0\longrightarrow U^{p^t}\longrightarrow \F U
+            \longrightarrow Q_U\longrightarrow0,\qquad \dim Q_U<t
+\]
+where a zero cokernel is allowed. Restriction by Frobenius preserves finite
+length since $k$ is perfect. Reading the Koszul matrices gives
+$f_{e+1}(U)=f_e(\F U)\le p^t f_e(U)+f_e(Q_U)$.
+When $t=0$ the last term is zero. In positive dimension use induction
+and sum the resulting geometric series after dividing by $p^{(e+1)t}$.
+
+For the last assertion embed a free $S$-module of full rank into $R$
+by a generic basis. The cokernel has dimension at most $d-1$.
+The Koszul complex on $S$ has zero positive homology by regularity of the
+parameters. Thus positive Koszul homology on $R$ embeds in that on the
+cokernel. The two length functions agree on finite-length $R$-modules.
+\end{proof}
+
+\begin{lemma}\label{lower}
+For some $\epsilon>0$, $h_e\ge\epsilon q^d$ for all sufficiently large $e$.
+\end{lemma}
+\begin{proof}
+Choose $C$ with $\m^C\subseteq(x_1,\ldots,x_d)$ and a fixed integer
+$j$ with $p^j\ge Cd$. Put $n=p^{e-j}$ for $e\ge j$ and
+$I=(x_1^n,\ldots,x_d^n)$. Then $\m^q\subseteq I$ by counting degrees
+in the parameters. The nonzero minimal summand from the reduction has
+zero differential modulo $I$ after Frobenius pullback. It follows that
+\[
+        h(P_e\ot_R R/I)\ge\len(R/I)\ge\len(R/\m^n)\ge c_0 q^d
+\]
+for some $c_0>0$ and large $e$. Apply Lemma~\ref{kos} with exponent
+$e-j$ to the fiber of $K(n)\to R/I$ over $R$. Its total homology
+length is $O(q^{d-1})$. Tensor the fiber sequence with $P_e$ and
+use \eqref{cell} on the fiber. Filtering instead by the $2^d$ cells of
+$K(n)$ gives
+\[
+             2^d h_e\ \ge\ h(P_e\ot_R K(n))
+                    \ \ge\ c_0 q^d-O(q^{d-1}).
+\]
+\end{proof}
+
+\section{An exact functor on periodic complexes}\label{sec:functor}
+
+For a periodic complex $U$ put $W=U^{\ot_R p}$ with cyclic permutation
+$\sigma$, using the graded signs. Let $\T(U)$ be the periodic total
+complex given by $W$ with one resolution row and horizontal map $1+\sigma$
+at two, and with two resolution rows and alternating horizontal maps
+\[
+                   1-\sigma,\qquad 1+\sigma+\dots+\sigma^{p-1}
+\]
+at odd $p$. The horizontal maps act with sign $(-1)^i$ on internal
+degree $i$. The differential is the sum of the internal and signed
+horizontal maps. On morphisms take the tensor power on each row.
+At two this is the construction in \cite[(1) and Lemma~2.3]{VB}.
+
+We describe precisely the functoriality used below. Set
+$A=R[u,u^{-1}]$ with $|u|=\nu$ and zero differential. A periodic complex
+is equivalently a differential graded module over $A$, with $u$
+implementing the period. Write $\A$ for the associated algebra in
+$HR$-modules, where $HR$ denotes the Eilenberg--Mac Lane ring spectrum.
+Thus $\pi_*\A=A$. We regard inputs as left modules. We work with the
+projective model structure on differential graded modules, where weak
+equivalences are quasi-isomorphisms and fibrations are surjections.
+The underlying category of complexes over $R$ is a combinatorial
+symmetric monoidal model category for the projective model structure
+\cite[Propositions~7.1.2.8 and~7.1.2.11]{HA}.
+The algebra $A$ is cofibrant as an underlying complex over $R$, being a
+sum of shifts of $R$. Consequently the localization of the cofibrant
+modules gives the stable infinity category of left $\A$-modules by
+\cite[Proposition~4.3.3.15, Theorems~4.3.3.17 and~7.1.2.13]{HA},
+taking the other algebra to be the unit \cite[Corollary~4.3.2.8]{HA}.
+Here we may identify modules internal to $HR$-modules with modules
+over the underlying algebra in spectra. The corresponding relative
+tensors agree after forgetting to spectra
+\cite[Theorem~7.1.3.1 and Proposition~7.1.3.3]{HA}. Indeed spectra
+admit geometric realizations and smash product preserves them in
+each variable, and $HR$ is commutative. In particular free flags give
+cofibrant objects by successively adjoining free cells.
+
+\begin{lemma}\label{functor}
+There is a right $\A$-module $M$ and a natural equivalence of underlying
+spectra
+\[
+                    \T(U)\simeq M\ot_{\A} U
+\]
+on cofibrant inputs. Here and below tensor products of module spectra are
+derived. In every degree $\pi_i M$ is $\F R$ as a right $R$-module.
+The $R$-action on the tensor product induced by the input corresponds
+on homotopy to Frobenius restriction of the ordinary output action.
+\end{lemma}
+\begin{proof}
+We first verify exactness at the level of the localization.
+For a degreewise split sequence $0\to U\to V\to Z\to0$, filter
+$V^{\ot p}$ by the number of factors outside $U$. In each intermediate
+piece, the proper nonempty subsets of the $p$ positions form free cyclic
+orbits. The complex belonging to one orbit is induced from its summand
+at a representative, via the signed rotations. On an induced complex
+the horizontal resolution is split exact over $R$, with a contraction
+acting only in the free orbit direction. Indeed the augmentation kernel
+in $R[C_p]$ is the image of $1-\sigma$, the kernel of $1-\sigma$ is
+the line on the norm, and both are direct summands over $R$.
+Choose a periodic splitting and tensor the contraction, with the same
+internal degree sign, with the representative complex. This contracts
+the total complex. Hence
+\[
+                    \T(V)/\T(U)\longrightarrow\T(Z)
+\]
+is a quasi-isomorphism.
+
+The construction commutes with direct sums up to quasi-isomorphism by
+the same argument, separating constant tuples of summands from the free
+orbits. It takes a free disk to an acyclic object. Indeed on the tensor
+power of a disk one can first use the ordinary bounded internal grading.
+With the doubly infinite cyclic resolution the total complex is acyclic
+by exactness in the bounded internal direction (successively eliminate
+the lowest internal degree of a cycle). Identifying horizontal degrees
+modulo $\nu$ gives exactly the periodic complex above, with the same
+total groups and maps in each degree. This argument allows any shift
+of the disk.
+
+In this model structure all objects are fibrant. Trivial cofibrations
+are retracts of extensions by sums of free disks, by the generating
+trivial cofibrations obtained by applying the free module functor
+to $0\to D^i(R)$. The preceding calculations show that $\T$ sends these
+maps to weak equivalences. It therefore preserves weak equivalences
+between cofibrant objects. Explicitly, factor the map $(f,1):U\oplus V\to V$
+for a weak equivalence $f:U\to V$ as a cofibration followed by a trivial
+fibration. Both inclusions into the middle object are then trivial
+cofibrations, and two-out-of-three gives the claim.
+Cofibrations split on graded modules, as follows by adjoining cells
+and passing to retracts. The quotient calculation thus preserves
+homotopy cofibers, since a degreewise injective map has homotopy
+cofiber given by its quotient. This proves exactness of the induced
+functor. Coproducts of cofibrant objects compute coproducts after
+localization, so it preserves all coproducts.
+
+Forget the output action and take values in spectra. Exactness and
+preservation of coproducts give preservation of small colimits by
+\cite[Proposition~1.4.4.1(2)]{HA}. Apply spectral Eilenberg--Watts
+\cite[Proposition~7.1.2.4]{HA} with source ring $\A^{\mathrm{op}}$
+and target the sphere. Reversal identifies left $\A$-modules with
+right modules over the opposite algebra and exchanges the two factors
+in the relative tensor product \cite[Remark~4.6.3.16]{HA}.
+This gives the displayed formula with $M$ the
+value on the free module $\A$. It is essential here that this is a
+module in spectra. We have made no assumption of linearity over $HR$.
+
+The free module corresponds to $R$ concentrated in residue degree zero.
+Its horizontal maps vanish, giving one $R$ in each homotopy degree.
+The right action of $r\in R$ on $M$ is obtained by applying the functor
+to scalar multiplication on the free input. More generally, on every
+input the map multiplying by $r$ gives multiplication by $r^p$ on every
+output row by the tensor formula. By naturality this is the input scalar
+action on the tensor product. This proves both assertions about scalars.
+\end{proof}
+
+\section{The error of the generic comparison}\label{sec:error}
+
+For a module spectrum with periodic homotopy write $h$ for the total
+length of its homotopy in one period. When working with the tensor product
+in Lemma~\ref{functor}, we use the $HR$-action coming from the input.
+This is the action on the relative tensor internal to $HR$-modules
+described above \cite[Remark~7.1.3.7]{HA}. An $R$-module of
+finite length retains its length under $\F$. Conversely if $\F N$ has
+finite length then so does $N$, since every submodule remains a submodule
+after restriction. Thus the two scalar conventions give identical
+lengths.
+
+\begin{lemma}\label{error}
+Suppose $D$ is a right $\A$-module with each homotopy group a finite
+$R$-module of dimension at most $d-1$. Then
+\[
+                h(D\ot_{\A}P_e(a))=O(q^{d-1})
+\]
+uniformly in $a\in k^\times$.
+\end{lemma}
+
+\begin{proof}
+A fixed power $x_i^c$ of each parameter acts nullhomotopically on $P$.
+Indeed the identity class belongs to the finite module
+$\HH_0\operatorname{Hom}_R(P,P)$ of periodic chain maps modulo homotopy,
+supported at the closed point by contractibility elsewhere.
+Take the same $c$ for all $i$. Pulling the homotopies back by Frobenius
+and multiplying them by $a^{-1}$ shows that $x_i^{cq}$ acts
+nullhomotopically on $P_e(a)$, hence also on
+$V=D\ot_{\A}P_e(a)$. Adjoining $K(cq)$ over $HR$ therefore gives a
+sum of $2^d$ shifts of $V$ by taking successive cofibers of null maps.
+
+Now filter $P_e(a)$ by the original $b$ cells. The resulting subquotients
+after tensoring with $D$ and $K(cq)$ are shifts of
+$D\ot_{HR}K(cq)$. To estimate $\pi_i$ of the latter, forget to
+$HR$-modules and use the ordinary Postnikov window $[i-d,i]$ of $D$.
+Indeed the part above $i$ stays $(i+1)$-connective after tensoring.
+The part below $i-d$ then has top possible degree $i-1$, since the
+Koszul cells lie between $0$ and $d$. The truncation triangles therefore
+identify the degree $i$ homotopy with that for the window.
+Each layer of this finite window contributes at most the total
+length of Koszul homology on its single homotopy module. This is
+$O(q^{d-1})$ by Lemma~\ref{kos}, since $R$ is finite over $S$.
+There are only $\nu$ module types to consider by periodicity.
+Filtering by the $b$ cells gives the claimed bound, including finiteness,
+since $V$ was a summand after adjoining $K(cq)$.
+\end{proof}
+
+\begin{proposition}\label{estimate}
+Uniformly in $a\in k^\times$,
+\[
+              h(\T(P_e(a)))=\nu p^d h_e+O(q^{d-1}).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $f=p^d$. For each $0\le j<\nu$, lift a generic basis to elements
+of $\pi_j M=\F R$, using the rank calculation in Lemma~\ref{kos}.
+Represent these elements by maps from shifted free right modules to give
+\[
+                  L=\bigoplus_{j=0}^{\nu-1}\Sigma^j\A^f
+                    \longrightarrow M\longrightarrow D
+\]
+with $D$ the cofiber. Multiplication by $u$ is invertible. In each
+degree exactly one residue class of summands contributes. Hence the
+first map is injective on all homotopy groups with cokernels of dimension
+at most $d-1$. Lemma~\ref{error} applies. Tensor this triangle with
+$P_e(a)$ over $\A$ and take lengths in the long exact sequence.
+The term from $L$ has length $\nu f h_e$ per period. The two neighboring
+terms from $D$ have lengths $O(q^{d-1})$. Lemma~\ref{functor} and its
+scalar comparison give the assertion.
+\end{proof}
+
+\section{Specialization}\label{sec:spec}
+
+The following comparison adapts VandeBogert's one-parameter deformation
+of the Tate differential, the injection obtained by setting the
+parameter to zero and the inverse rescaling by a unit
+\cite[Proposition~2.5 and proof of Theorem~2.8]{VB}. VandeBogert localizes
+at the extension of the maximal ideal to the polynomial ring and uses
+a multiplicity estimate. Here a finite truncation and avoidance of
+associated primes let us specialize at a nonzero scalar in $k$.
+This keeps the ring $R$ and its perfect residue field fixed as $e$
+varies, with the specialization scalar $a$ allowed to depend on $e$, while
+Proposition~\ref{estimate} provides an error bound uniform in $a$.
+
+\begin{lemma}\label{spec}
+For each $e$ there is an $a\in k^\times$ with
+\[
+               h(\T(P_e(a)))\le \nu h(P_e^{\ot_R p}).
+\]
+\end{lemma}
+
+\begin{proof}
+In the construction of $\T(P_e)$ use the differential
+$\delta+t\partial$ over $R[t]$, where $\delta$ is internal and
+$\partial$ is the signed horizontal differential. Denote the sum of
+the homology modules in one period by $N$, finite over $R[t]$. By the
+exact sequence for multiplication by $t$ on the complex, $N/tN$
+embeds in the homology at zero, of length $h_0'=\nu h(P_e^{\ot_R p})$.
+This is finite by \eqref{cell}.
+
+The module $N/\m^{h_0'+1}N$ is finite over $k[t]$. From a finite
+presentation, the dimension of its fiber at $\lambda$ is at most the
+dimension at zero outside a finite subset of $k$, by a minor nonzero
+at zero. Choose such a nonzero $\lambda$ also avoiding the finitely many
+values for which $t-\lambda$ belongs to an associated prime of $N$.
+The latter set is finite since the difference of distinct linear factors
+is a unit. For $J=N/(t-\lambda)N$ this gives
+$\len_R J/\m^{h_0'+1}J\le h_0'$. At least one of the first $h_0'+1$
+successive layers vanishes. Nakayama's lemma gives $\len_R J\le h_0'$.
+The exact sequence for multiplication by $t-\lambda$ identifies $J$
+with the homology of the specialized complex. Dividing its differential
+by $\lambda$ gives $\T(P_e(\lambda^{-1}))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Choose $a\in k^\times$ as in Lemma~\ref{spec} for each $e$.
+By Proposition~\ref{estimate}, Lemma~\ref{spec}, and the flag estimate
+\eqref{cell} applied $p-1$ times,
+\[
+           \nu p^d h_e-O(q^{d-1})
+              \le h(\T(P_e(a)))\le \nu b^{p-1} h_e .
+\]
+Divide by $\nu h_e$ and let $e$ tend to infinity, using Lemma~\ref{lower}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ABI} L.~L. Avramov, R.-O. Buchweitz and S.~B. Iyengar,
+\emph{Class and rank of differential modules},
+Invent. Math. \textbf{169} (2007), 1--35,
+\href{https://arxiv.org/abs/math/0602344}{arXiv:math/0602344}
+\bibitem{IW} S.~B. Iyengar and M.~E. Walker, \emph{Examples of finite free
+complexes of small rank and small homology}, Acta Math. \textbf{221}
+(2018), 143--158,
+\href{https://arxiv.org/abs/1706.02156v2}{arXiv:1706.02156v2}
+\bibitem{HA} J. Lurie, \emph{Higher Algebra}, 18 September 2017,
+\url{https://www.math.ias.edu/~lurie/papers/HA.pdf}
+\bibitem{VB} K. VandeBogert, \emph{Carlsson's conjecture and the generalized
+total rank conjecture in characteristic two},
+\href{https://arxiv.org/abs/2607.22844v3}{arXiv:2607.22844v3}
+\bibitem{VW} K. VandeBogert and M.~E. Walker, \emph{The total rank conjecture in
+characteristic 2}, Duke Math. J. \textbf{174} (2025), 287--312,
+numbering as in \href{https://arxiv.org/abs/2305.09771v2}{arXiv:2305.09771v2}
+\end{thebibliography}
+\end{document}

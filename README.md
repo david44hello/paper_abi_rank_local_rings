@@ -1,0 +1,24 @@
+# The Avramov–Buchweitz–Iyengar (2007) Rank Conjecture Holds in Characteristic 2, Even over Singular Local Rings
+
+**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v1` (2026-12-30)  
+**Permanent record:** https://mathpreprints.org/DCZDQ.NBDBR  
+**Preprint (Zenodo, v1):** https://doi.org/10.5281/zenodo.25771707  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25771706
+
+## Abstract
+
+Over every commutative Noetherian local ring of characteristic two and dimension d, a differential module admitting a finite free flag with nonzero finite-length homology has rank at least 2ᵈ. This proves the Avramov–Buchweitz–Iyengar (2007) rank conjecture (Conjecture 5.3) in characteristic two without a regularity assumption, including over singular local rings. At an odd prime p, we prove the exponential lower bound p^(d/(p−1)) for two-periodic complexes with a finite free flag and nonzero finite-length homology over every d-dimensional commutative Noetherian local ring of characteristic p. Both bounds apply to bounded complexes of finite free modules of arbitrary length, with d replaced by the least height of a prime in the homology support. We build on VandeBogert's one-parameter deformation of the Tate differential and on normalized Frobenius-pullback length estimates, comparing the cyclic Tate construction on iterated Frobenius pullbacks with free modules of generic Frobenius rank via an exact spectral functor and two-scale Koszul complexes.
+
+## Contents
+
+- `paper/abi_rank_local_rings_v1.pdf`: the paper (v1, 7 pages).
+- `paper/abi_rank_local_rings_v1.tex`: its LaTeX source.
+- `SHA256SUMS`: checksums of the files.
+
+## License
+
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+
+<!-- TIMESTAMP_PROOFS_START -->
+<!-- TIMESTAMP_PROOFS_END -->
