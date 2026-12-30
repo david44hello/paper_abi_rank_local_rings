@@ -1,0 +1,3 @@
+paper_label	lean_name	file	status	hypotheses
+Theorem 1.1	FreeFlags.total_rank	FreeFlags/Main.lean	proved	statement hypotheses only
+Corollary 1.2	FreeFlags.bounded_rank	FreeFlags/Main.lean	proved	statement hypotheses only
