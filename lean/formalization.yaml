@@ -1,0 +1,132 @@
+version: v0.4
+
+project:
+  name: >-
+    The Avramov–Buchweitz–Iyengar (2007) Rank Conjecture Holds in
+    Characteristic 2, Even over Singular Local Rings
+  description: >-
+    Let R be a commutative Noetherian local ring in Lean's Type of prime characteristic p.
+    Both results use only Lean's three standard axioms.
+    Theorem 1.1 (FreeFlags.total_rank) concerns a complex with a finite free flag
+    and a square-zero differential of degree −1. Its period is one for p = 2
+    and two for odd p. If R has Krull dimension d and the homology in one
+    period has positive finite total length, the total free rank b in that
+    period satisfies b^(p−1) ≥ p^d. In characteristic two this gives b ≥ 2^d
+    even for singular rings. Corollary 1.2 (FreeFlags.bounded_rank) concerns a
+    bounded complex of finite free R-modules with nonzero homology. If c is
+    the least height of a prime in its homology support and b is the sum of
+    the free ranks in all degrees, then b^(p−1) ≥ p^c. The homology in
+    Corollary 1.2 may have infinite length.
+  authors: [Dave Goel]
+  license: CC-BY-NC-SA-4.0
+  responsible_maintainers: [Dave Goel]
+
+classification:
+  arxiv: [math.AC]
+  msc2020: [13D22, 13D02]
+
+sources:
+  - title: "The Avramov–Buchweitz–Iyengar (2007) Rank Conjecture Holds in Characteristic 2, Even over Singular Local Rings"
+    authors: [Dave Goel]
+    id: "10.5281/zenodo.25771706"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25771706"
+    relationship: formalizes
+    note: "Version 1 (https://doi.org/10.5281/zenodo.25771707). The theorem numbers and statements refer to this edition."
+  - title: "Carlsson's conjecture and the generalized total rank conjecture in characteristic two"
+    authors: [K. VandeBogert]
+    id: "arXiv:2607.22844v3"
+    type: paper
+    location: "https://arxiv.org/abs/2607.22844v3"
+    relationship: background
+    note: >-
+      Lemmas 2.3 and 2.6, Proposition 2.5 and the proof of Theorem 2.8
+      motivate the mixed-term filtration and deformation of the differential.
+  - title: "The total rank conjecture in characteristic 2"
+    authors: [K. VandeBogert, M. E. Walker]
+    id: "arXiv:2305.09771v2"
+    type: paper
+    location: "https://arxiv.org/abs/2305.09771v2"
+    relationship: background
+    note: >-
+      Duke Mathematical Journal 174 (2025), 287–312. Theorem 4.1 in the
+      linked version gives the earlier characteristic-two bound for free
+      complexes in degrees 0 through d+1 with nonzero finite-length homology.
+
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+  - name: mathlib
+    version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/verify.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+
+status:
+  scope: >-
+    The comparison covers Theorem 1.1 and Corollary 1.2 for rings in Lean's Type.
+    Both use just their mathematical hypotheses. There are no added axioms, external theorem
+    hypotheses or assumed computer checks. The library proves the comparison
+    estimate in Proposition 4.2 from a Koszul bound and a Frobenius rank
+    calculation proved separately in the library. It compares homology on free
+    cells and bounds torsion with Koszul complexes. It also proves the
+    folded Koszul sharpness example in characteristic two. These supporting
+    results are outside the two comparison targets. Counts refer to the
+    proof library. The independent statement file has two intentionally open
+    bodies for comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: [Gemini, ChatGPT]
+      tool_setup: "Gemini and ChatGPT wrote the Lean files."
+
+fidelity:
+  divergences: >-
+    Rings lie in Lean's Type. The matrices use homogeneous bases ordered
+    by the flag in Theorem 1.1 and by integer degree in Corollary 1.2. The
+    total homology is the kernel of the differential modulo its image.
+    The proof bypasses the spectral representation and general module-spectrum
+    estimate of Lemmas 3.1 and 4.1. Those two spectral statements are outside
+    this formalization.
+
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+
+alignment:
+  namespace: FreeFlags
+  statements:
+    - source: >-
+        Theorem 1.1. Let R in Lean's Type be a commutative Noetherian
+        local ring of prime characteristic p and dimension d. A complex with
+        a finite free flag, square-zero differential of degree −1, period one
+        at p = 2 or two at odd p, and nonzero finite-length homology has
+        total free rank b in one period satisfying b^(p−1) ≥ p^d.
+      lean: FreeFlags.total_rank
+      module: RegistryChallenge
+      status: proved
+    - source: >-
+        Corollary 1.2. Let R in Lean's Type be a commutative Noetherian
+        local ring of prime characteristic p. For a bounded complex of finite
+        free R-modules with nonzero homology, the sum b of its free ranks
+        satisfies b^(p−1) ≥ p^c, where c is the least height of a prime in
+        the support of its homology.
+      lean: FreeFlags.bounded_rank
+      module: RegistryChallenge
+      status: proved
